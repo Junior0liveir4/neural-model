@@ -1,4 +1,4 @@
-readme_content = """# 🧠 Modelo Preditivo para Dimensionamento de Recursos
+# 🧠 Modelo Preditivo para Dimensionamento de Recursos
 
 Projeto de pesquisa desenvolvido no âmbito da Engenharia Elétrica, associado ao **LabSEA (Laboratório de Soluções e Estudos Avançados)** do IFES - Campus Guarapari. 
 
