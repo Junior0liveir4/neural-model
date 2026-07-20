@@ -1,0 +1,61 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: neural-model-role
+  namespace: default
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list"]
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: neural-model-rolebinding
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: default
+roleRef:
+  kind: Role
+  name: neural-model-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: neural-model
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: neural-model
+  template:
+    metadata:
+      labels:
+        app: neural-model
+    spec:
+      containers:
+      - name: neural-model
+        image: juniorgui/neural_model:v3
+        env:
+        - name: NAMESPACE
+          value: "default"
+        - name: POD_LABEL_SELECTOR
+          value: "rgb2gray" # A label 'app' do pod que quer monitorizar
+        - name: DEPLOYMENT_NAME
+          value: "rgb2gray" # O nome do deployment que quer monitorizar
+        - name: ZIPKIN_URL
+          value: "http://10.10.0.68:30200"
+        - name: ZIPKIN_SERVICES
+          value: "cam1 to gray,cam2 to gray,cam3 to gray,cam4 to gray"
+        - name: PUBSUB_BROKER_URI
+          value: "amqp://guest:guest@10.10.2.211:30000"
+        - name: PUBSUB_TOPIC_NAME
+          value: "RGB2Gray" # O nome que será usado para formar o tópico "Metrics.RGB2Gray"
+        - name: LOOP_INTERVAL
+          value: "300"
